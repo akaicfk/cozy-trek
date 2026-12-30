@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>COZY TREK</title><link rel="icon" href="icon192.png"><link rel="apple-touch-icon" href="icon180.png"><meta name="apple-mobile-web-app-title" content="COZY TREK"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#294d3a"></head>
+<body>
+<svg id="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+ <linearGradient id="ivory" x2=".2" y2="1"><stop stop-color="#fffef4"/><stop offset="1" stop-color="#ffe0a6"/></linearGradient>
+ <linearGradient id="gold" x2=".4" y2="1"><stop stop-color="#ffed8b"/><stop offset="1" stop-color="#ff9b32"/></linearGradient>
+ <linearGradient id="lens" x2=".7" y2="1"><stop stop-color="#f5ffff"/><stop offset="1" stop-color="#70dcff"/></linearGradient>
+ <symbol id="map" viewBox="0 0 48 48"><g stroke="#723e20" stroke-width="2.7" stroke-linejoin="round"><path fill="#ffeda7" d="M4 11 18 6 31 11 44 7V37L31 42 17 37 4 41Z"/><path stroke-width="1.6" fill="#a2d4a0" d="M5 22Q19 15 28 28T43 24V36L31 41 17 36 5 40Z"/><path d="M17 7V36M31 12V40" stroke="#92643a" stroke-width="1.5"/><path d="M8 31Q18 24 24 31T36 22" stroke-dasharray="2 4" fill="none" stroke-width="2.5" stroke-linecap="round"/><path fill="#ff7352" d="M25 15a8 8 0 1 1 16 0c0 5-8 12-8 12s-8-7-8-12Z"/><circle fill="#fff2bc" cx="33" cy="15" r="3.3" stroke-width="1.2"/></g></symbol>
+ <symbol id="settings" viewBox="0 0 48 48"><path fill="#65927a" stroke="#663d2a" stroke-width="2.8" stroke-linejoin="round" fill-rule="evenodd" d="M19 4H29L30 9 34 11 39 9 44 18 40 21V27L44 30 39 39 34 37 30 39 29 44H19L18 39 14 37 9 39 4 30 8 27V21L4 18 9 9 14 11 18 9ZM31 24a7 7 0 1 0-14 0 7 7 0 1 0 14 0Z"/></symbol>
+ <symbol id="undo" viewBox="0 0 48 48"><path d="M5 21 21 5v10c19 0 24 12 21 26-4-9-11-13-21-13v9Z" stroke-width="3.4" stroke-linejoin="round" stroke="#674024" fill="#65927a"/><path d="M12 20 18 14M25 19q8 0 12 7" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></symbol>
+ <symbol id="hint" viewBox="0 0 48 48"><g stroke="#633c27" stroke-width="3"><path d="M26 32 37 44Q45 45 44 37L32 26" fill="#eb7444"/><circle cx="19.5" cy="19.5" r="16.5" fill="#e59b47"/><circle cx="19.5" cy="19.5" r="11.8" stroke-width="2" fill="#c8e0d0"/></g><path d="M12 18q1-5 6-6" stroke="#fff" stroke-width="3.7" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="swap" viewBox="0 0 48 48"><g stroke-linejoin="round" stroke="#5e3825" stroke-width="2.7"><path d="M4 22C7 13 13 10 26 10V4L43 16 26 27V20Q14 17 4 22Z" fill="#65927a"/><path d="M44 26C41 35 35 38 22 38V44L5 32 22 21V28Q34 31 44 26Z" fill="#e59b47"/></g></symbol>
+ <symbol id="album" viewBox="0 0 48 48"><g stroke="#623b24" stroke-width="2.8" stroke-linejoin="round"><path fill="#f68455" d="M3 10 35 4 42 35 10 41Z"/><path fill="#65927a" d="M11 9 45 14 40 43 6 38Z"/><path stroke-width="1.4" fill="#c8e0d0" d="M14 14 41 18 37 36 11 32Z"/><path stroke-width="1.4" fill="#8abe60" d="M11 32 23 22 29 29 34 25 38 30 37 36Z"/><circle stroke-width="1" fill="#ffcc3a" cx="32" cy="22" r="3"/></g></symbol>
+ <symbol id="check" viewBox="0 0 48 48"><path fill="none" stroke="#247a52" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M8 24 19 35 40 12"/></symbol>
+ <symbol id="close" viewBox="0 0 48 48"><path fill="none" stroke="#fff8d6" stroke-width="7" stroke-linecap="round" d="M13 13 35 35M13 35 35 13"/></symbol>
+ <symbol id="lock" viewBox="0 0 48 48"><rect x="14" y="5" width="20" height="31" rx="10" stroke="#906440" fill="none" stroke-width="5"/><rect x="7" y="20" width="34" height="24" rx="5" fill="#e59b47" stroke="#714424" stroke-width="3"/><path stroke="#714424" stroke-width="6" stroke-linecap="round" d="M24 30v5"/></symbol>
+ </defs>
+</svg>
+<div id="backdrop"></div>
+<main id="app" aria-label="COZY TREK">
+ <header id="head">
+  <svg viewBox="0 0 126 46" class="embroidery left" aria-hidden="true"><g fill="none" stroke="#44532c" stroke-width="2.4" stroke-linecap="round"><path d="M4 28Q39 11 72 26T123 16M61 22l14-14M30 20l-9-10M89 30l14 9"/></g><g fill="#506b37" stroke="#364727" stroke-width="1"><path d="M41 19Q41 4 27 5Q28 14 41 19M62 23Q65 9 78 7Q75 19 62 23M69 26Q58 45 49 36Q58 25 69 26M96 30Q110 31 117 42Q101 40 96 30M110 25Q102 12 117 8Q117 18 110 25M20 23Q6 22 3 12Q15 11 20 23"/></g><g transform="translate(20 31) scale(0.68)"><g fill="#a13929" stroke="#6b301d" stroke-width="1"><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(0)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(60)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(120)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(180)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(240)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(300)"/></g><circle r="5" fill="#f4b330" stroke="#753717" stroke-width="1.3"/></g><g transform="translate(50 20) scale(0.92)"><g fill="#f6ede0" stroke="#6b301d" stroke-width="1"><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(0)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(60)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(120)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(180)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(240)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(300)"/></g><circle r="5" fill="#f4b330" stroke="#753717" stroke-width="1.3"/></g><g transform="translate(89 23) scale(1.08)"><g fill="#b43224" stroke="#6b301d" stroke-width="1"><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(0)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(60)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(120)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(180)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(240)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(300)"/></g><circle r="5" fill="#f4b330" stroke="#753717" stroke-width="1.3"/></g></svg><svg viewBox="0 0 126 46" class="embroidery right" aria-hidden="true"><g fill="none" stroke="#44532c" stroke-width="2.4" stroke-linecap="round"><path d="M4 28Q39 11 72 26T123 16M61 22l14-14M30 20l-9-10M89 30l14 9"/></g><g fill="#506b37" stroke="#364727" stroke-width="1"><path d="M41 19Q41 4 27 5Q28 14 41 19M62 23Q65 9 78 7Q75 19 62 23M69 26Q58 45 49 36Q58 25 69 26M96 30Q110 31 117 42Q101 40 96 30M110 25Q102 12 117 8Q117 18 110 25M20 23Q6 22 3 12Q15 11 20 23"/></g><g transform="translate(20 31) scale(0.68)"><g fill="#a13929" stroke="#6b301d" stroke-width="1"><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(0)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(60)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(120)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(180)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(240)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(300)"/></g><circle r="5" fill="#f4b330" stroke="#753717" stroke-width="1.3"/></g><g transform="translate(50 20) scale(0.92)"><g fill="#f6ede0" stroke="#6b301d" stroke-width="1"><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(0)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(60)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(120)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(180)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(240)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(300)"/></g><circle r="5" fill="#f4b330" stroke="#753717" stroke-width="1.3"/></g><g transform="translate(89 23) scale(1.08)"><g fill="#b43224" stroke="#6b301d" stroke-width="1"><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(0)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(60)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(120)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(180)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(240)"/><ellipse cy="-8" rx="5.7" ry="7" transform="rotate(300)"/></g><circle r="5" fill="#f4b330" stroke="#753717" stroke-width="1.3"/></g></svg><div id="nav">
+   <button id="levels" class="round" aria-label="选关"><svg><use href="#map"/></svg></button>
+   <div id="title"><b id="place"></b><div id="stage">第 1 关</div></div>
+   <button id="settingsBtn" class="round" aria-label="设置与玩法"><svg><use href="#settings"/></svg></button>
+  </div>
+  <div id="targets"></div><div id="rack" aria-label="暂存区"></div>
+ </header>
+ <section id="room" aria-label="点击房间内的物品">
+  <div id="world"><div id="bg"></div>
+  <div id="sun"></div>
+  <div id="board"></div>
+  </div><div id="glints"></div><div id="track"><i></i></div>
+  <div id="nudge" hidden></div>
+  <div id="toast" role="status" hidden></div>
+ </section>
+ <footer>
+  <div id="tools">
+   <button id="back" class="tool"><i><svg><use href="#undo"/></svg></i>撤回</button>
+   <button id="hintBtn" class="tool"><i><svg><use href="#hint"/></svg><em id="nh"></em></i>提示</button>
+   <button id="swapBtn" class="tool"><i><svg><use href="#swap"/></svg><em id="ns"></em></i>换单</button>
+   <button id="albumBtn" class="tool"><i><svg><use href="#album"/></svg><em id="nf"></em></i>明信片</button>
+  </div>
+ </footer>
+ <div id="modal" hidden></div>
+ <button id="stopDemo" hidden>结束回放</button><div id="fx"></div>
+<div id="welcome"><img width="512" height="512" src="icon512.png" alt="COZY TREK"><button id="enterGame" disabled>准备中…</button><span>左右滑动找物品，轻点完成订单</span></div></main>
+<script src="puzzle.js"></script>
+<script src="play.js"></script>
+</body></html>
