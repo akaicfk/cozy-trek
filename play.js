@@ -38,16 +38,16 @@ function statusPanel(){
 let pendingWon=false;let session=Date.now().toString(36),seq=0,events=[],once=new Set();
 function logEvent(kind,detail={},single=false){
  if(demo)return;if(single&&once.has(kind))return;once.add(kind);
- const event={id:session+'-'+(++seq),version:'V2.4',layout:s.layout||12,stage:s.lv+1,group:cfg.group||'-',ms:Math.round(performance.now()),kind,...detail};
+ const event={id:session+'-'+(++seq),version:'V2.5',layout:s.layout||12,stage:s.lv+1,group:cfg.group||'-',ms:Math.round(performance.now()),kind,...detail};
  events.push(event);if(events.length>2500)events.shift()
 }
 function exportLog(){let link=document.createElement('a');link.download='CozyTrek-trial.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(events)]));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)}
 function pack(){
- return JSON.stringify({format:2,levels:'2.4',assets:'1.1',cfg,s,undo:historyList.slice(-8)})
+ return JSON.stringify({format:2,levels:'2.5',assets:'1.1',cfg,s,undo:historyList.slice(-8)})
 }
 function valid(v){
  const t=v?.s;if(!t||(!t.layout&&t.lv>=15)||![undefined,2].includes(v.format)||!Number.isInteger(t.lv)||t.lv<0||t.lv>=LEVELS||!Array.isArray(v.cfg.won)||!v.cfg.won.every(n=>Number.isInteger(n)&&n>=0&&n<LEVELS))return false;
- const original=t.layout===14?makeStage(t.lv):t.layout===13?ground(layoutBase(t.lv,t.short?t.count:112)):ground(classic(t.lv,t.short?t.count:112));
+ const original=t.layout===15?makeStage(t.lv):t.layout===14?ground(weave(delivery(t.lv))):t.layout===13?ground(layoutBase(t.lv,t.short?t.count:112)):ground(classic(t.lv,t.short?t.count:112));
  if(t.ri!==original.ri||t.count!==original.count||t.piles.length!==original.piles.length||t.slots.length!==3||t.bag.length>LIMIT||!Array.isArray(t.bag)||!Array.isArray(t.queue))return false;
  const ids=original.order,left=[...t.bag],open=t.slots.filter(n=>n!=null).concat(t.queue);
  if(![v.cfg.taught,v.cfg.reduce,v.cfg.sound].every(x=>typeof x==='boolean'))return false;
@@ -101,7 +101,7 @@ function init(){let recovery;
  }
  s=makeStage(0,cfg.mode);save()
  }
- if(s.layout===13&&s.piles.reduce((a,p)=>a+p.stack.length,0)===s.count&&s.lv===0&&!cfg.won.length){s=makeStage(0);historyList=[];save()}
+ if((s.layout===13||s.layout===14)&&s.piles.reduce((a,p)=>a+p.stack.length,0)===s.count&&s.lv===0&&!cfg.won.length){s=makeStage(0);historyList=[];save()}
  if(!Array.isArray(cfg.posted))cfg.posted=[...new Set(cfg.won.map(n=>n%5))];logEvent('open');
 scene();if(done(s)){if(cfg.posted.includes(s.ri))finish();else mail()}else if(s.bag.length===LIMIT)overload();
 }
@@ -220,14 +220,20 @@ function draw(part){
  if(p.route&&p.stack.length>1)html+='<b class="parcelDepth" data-owner="'+p.i+'" style="left:'+p.cx*100+'%;top:'+p.cy*100+'%">'+(p.stack.length-1)+'</b>';
  if(p.stamp&&p.stack.length)html+='<div data-owner="'+p.i+'" class="marker" style="left:'+Math.max(3,p.cx*100-1.5)+'%;top:'+(p.cy*100+1.76)+'%">'+svg('album')+'</div>';
  p.stack.forEach((v,d)=>{
- let x=Math.min(1-v.size*.464,Math.max(v.size*.464,(v.fx??p.x)+(d?v.dx:0))),y=Math.min(1,Math.max(0,(v.fy??p.y)-v.h+(d?v.dy:0))),z=(!d?172:112-d*56)+Math.round((v.fy??p.y)*53);
+ let x=Math.min(1-v.size*.464,Math.max(v.size*.464,(v.fx??p.x)+(d?v.dx:0))),y=Math.min(1,Math.max(0,(v.fy??p.y)-v.h+(d?v.dy:0))),z=10+Math.round(10000*(y+v.h*.54-d*.032))*8-d*2;
  items.push({v,p,x,y,z,d});
  })
  }
  let previous=map;map=items.sort((a,b)=>a.z-b.z||a.x-b.x);
  for(let {v,x,y,z,d,p} of map){
- if(!d||v.fx||s.layout===14){let h=v.h;html+='<span data-owner="'+p.i+'" class="contact" style="left:'+x*100+'%;top:'+(y+h)*100+'%;width:'+(v.size*(ImageDims[v.id][0]/Math.max(...ImageDims[v.id]))*89)+'%;height:'+(v.size*22)+'%;z-index:'+(z-1)+'"></span>'}
- html+='<div role="button" tabindex="'+(d?-1:0)+'" aria-label="'+Names[v.id]+'" data-p="'+p.i+'" data-id="'+v.id+'" id="it'+v.n+'" class="item piece '+(d?'under':'')+'" style="background-position:'+(v.id%8*100/7)+'% '+((v.id>>3)*(100/11))+'%;left:'+x*100+'%;top:'+y*100+'%;z-index:'+z+';width:'+v.size*100+'%;--a:'+v.angle+'rad"></div>'
+ const groundKind=landingZones[s.ri][v.surface??p.surface][0];
+ const flat=low.has(v.id), sun=s.ri===4?-1:s.ri===1?-1:1;
+ const footW=ImageDims[v.id][0]/Math.max(...ImageDims[v.id]);
+ const shadowW=v.size*footW*(flat?108:91), shadowH=v.size*(flat?24:19);
+ const footX=x-sun*.0015-Math.sin(v.angle)*v.h;
+
+ if(!d||v.fx||s.layout>=14){let h=v.h;html+='<span data-owner="'+p.i+'" class="contact" style="--lean:'+sun+';left:'+footX*100+'%;top:'+(y+h-.001)*100+'%;width:'+shadowW+'%;height:'+shadowH+'%;z-index:'+(z-1)+'"></span>'}
+ html+='<div role="button" tabindex="'+(d?-1:0)+'" aria-label="'+Names[v.id]+'" data-p="'+p.i+'" data-id="'+v.id+'" id="it'+v.n+'" data-on="'+groundKind+'" class="item piece '+(d?'under':'')+'" style="background-position:'+(v.id%8*100/7)+'% '+((v.id>>3)*(100/11))+'%;left:'+x*100+'%;top:'+y*100+'%;z-index:'+z+';--lx:'+(sun*.42)+'cqw;width:'+v.size*100+'%;--a:'+v.angle+'rad"></div>'
  }
  
  if(part){
@@ -303,7 +309,7 @@ function choose(m){
  },605)
  }
  draw(m.p);hud();
- if(m.p.stack.length){let a=m.p.stack[0];motion($('it'+a.n),[{translate:(a.dx*board.clientWidth)+'px '+(a.dy*board.clientHeight)+'px',scale:.93},{scale:1.08,offset:.67},{translate:'0px 0px',scale:1}],240)}
+ if(m.p.stack.length){let a=m.p.stack[0];motion($('it'+a.n),[{translate:(a.dx*board.clientWidth)+'px '+(a.dy*board.clientHeight)+'px',scale:.99},{scale:1.026,offset:.74},{translate:'0px 0px',scale:1}],240)}
  if(!done(s)&&!map.some(v=>!v.d&&inFrame(v.x)))reveal(suggest(s)?.p);if(result.k<0){let n=s.bag.length;
  if(n===1)toast(Names[m.v.id]+'先暂存，轮到时自动入篮',1600);
  if(n>=4&&n<LIMIT)toast('只剩 '+(LIMIT-n)+' 格，可以点暂存物换单',1800)}
@@ -364,7 +370,7 @@ function show(title,body,close=true){
  modal.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
 }
 function settings(){
- show('COZY TREK','<div class="info"><p><b>① 按图找物</b>　左右拖动画面找物，点与上方订单相符的物品。按住订单可放大图样。点顶部关卡名可展开换单与明信片按钮。被挡住时，先拿开最上面的一件。</p><p><b>② 留出空格</b>　其他物品先放进下方六格，等新订单出现就会自动装入。也可以点暂存物，消耗一次换单优先收它。</p><p><b>③ 收集明信片</b>　清空藏着相片的物品堆，每片奖励一次换单。清空房间，收下这站的明信片。</p></div>'+'<small>晨光面包房 · 选择首关版本</small>'+bar(...[12,18,112].map(i=>btn(i===112?'经典密集':i+' 件','mode:'+i,(cfg.mode||18)===i)))+bar(btn('路线回放','demo'),btn('设备自测','perf'),btn('说明与反馈','about'))+bar(btn('导出进度','export'),btn('导入','import'),btn('上次存档','restore'))+bar(btn('触感 '+(cfg.haptic===false?'关':'开'),'haptic'),btn('音效 '+(cfg.sound?'开':'关'),'sound'),btn('动态 '+(cfg.reduce?'简化':'标准'),'reduce'))+bar(btn('重玩本关','reset'),btn('精简画面','clean'),btn('继续整理','close',true))+'<p><small>PARCEL NOOK　·　V2.3</small></p>')
+ show('COZY TREK','<div class="info"><p><b>① 按图找物</b>　左右拖动画面找物，点与上方订单相符的物品。按住订单可放大图样。点顶部关卡名可展开换单与明信片按钮。被挡住时，先拿开最上面的一件。</p><p><b>② 留出空格</b>　其他物品先放进下方六格，等新订单出现就会自动装入。也可以点暂存物，消耗一次换单优先收它。</p><p><b>③ 收集明信片</b>　清空藏着相片的物品堆，每片奖励一次换单。清空房间，收下这站的明信片。</p></div>'+''+ bar(btn('路线回放','demo'),btn('设备自测','perf'),btn('说明与反馈','about'))+bar(btn('导出进度','export'),btn('导入','import'),btn('上次存档','restore'))+bar(btn('触感 '+(cfg.haptic===false?'关':'开'),'haptic'),btn('音效 '+(cfg.sound?'开':'关'),'sound'),btn('动态 '+(cfg.reduce?'简化':'标准'),'reduce'))+bar(btn('重玩本关','reset'),btn('精简画面','clean'),btn('继续整理','close',true))+'<p><small>COZY TREK　·　V2.5</small></p>')
 }
 function levels(){
  let rows=Rooms.map((r,i)=>'<div class="chapter"><img src="'+asset(r.id)+'" alt=""><div><b>'+r.name+'</b><div>'+[i,5+i,10+i,15+i].map(l=>'<button aria-label="第 '+(l+1)+' 关" class="level '+(l===s.lv?'current':cfg.won.includes(l)?'won':'')+'" data-act="stage:'+l+'">'+(l+1)+(cfg.won.includes(l)?svg('check'):'')+'</button>').join('')+'</div></div></div>').join('');
@@ -406,7 +412,7 @@ modal.onclick=e=>{
  case 'repair':try{localStorage.setItem(storeId+'.previous',localStorage.getItem(storeId)||'')}catch{} 
  case 'accept':if(incoming){applySave(incoming);incoming=null;scene();save();closeDialog()}break;
  case 'mail':cfg.posted=[...new Set([...(cfg.posted||[]),s.ri])];logEvent('post');save();finish();break;
- case 'about':show('试玩与反馈','<p>COZY TREK · V2.3 中文测试版</p><p>游戏进度保存在当前浏览器。本次操作记录只留在页面内存，刷新后清除。导出的文件由你保管，游戏不会发送试玩记录。</p><p>发现问题时可导出记录，在原试玩渠道说明关卡、机型和操作步骤。切换设备前请导出进度。</p>'+bar(btn('本次记录','log'),btn('返回','close',true)));break;
+ case 'about':show('试玩与反馈','<p>COZY TREK · V2.5 中文测试版</p><p>游戏进度保存在当前浏览器。本次操作记录只留在页面内存，刷新后清除。导出的文件由你保管，游戏不会发送试玩记录。</p><p>发现问题时可导出记录，在原试玩渠道说明关卡、机型和操作步骤。切换设备前请导出进度。</p>'+bar(btn('本次记录','log'),btn('返回','close',true)));break;
  case 'demo':replay();break;
  case 'gift':if(!cfg.gifts?.includes(s.lv)){cfg.gifts=[...(cfg.gifts||[]),s.lv];s.hints++;logEvent('gift');hide();hint()}break;
  case 'perf':statusPanel();break;

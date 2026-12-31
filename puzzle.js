@@ -10,7 +10,7 @@ const bigProps=[[72,75,73,74,77,76,78,79],[80,81,82,83,77,71,62,74],[84,85,86,87
 for(let [i,room] of Rooms.entries())room.ids=[...new Set([...room.ids.slice(0,3),...bigProps[i],...room.ids.slice(3)])];
 const Names='牛角包 草莓篮 茶壶 纸杯蛋糕 甜甜圈 牛奶瓶 果酱 饼干 柠檬 烤箱手套 闹钟 小熊 信封 礼盒 旅行箱 贝壳 望远镜 救生圈 纸船 钥匙 向日葵 洒水壶 盆花 蝴蝶 小黄鸭 小火车 皮球 兔子 火箭 赛车 鼓 木马 毛线帽 手套 热可可 提灯 松果 袜子 吉他 雪人 相机 蘑菇 漂流瓶 手账本 海星 蓝鲸 苹果 蜂蜜 牛奶盒 藤篮 樱桃派 三明治 橄榄油 瓷碗 茶叶罐 草莓蛋糕 购物袋 花瓷壶 方巾 纸箱 保温杯 野餐垫 草帽 帆船 毛衣 相框 小吉他 机器人 双筒镜 报纸 靠垫 鸟屋 食材袋 苹果箱 餐盘 砧板 面包箱 食谱 水果篮 厨房秤 包裹 木箱 信件 蓝背包 花箱 陶盆 蕨盆栽 花束 玩具箱 积木 娃娃屋 小隧道 毛毯 毛线篮 雪靴 柴火'.split(' ');
 const LIMIT=6,LEVELS=20;
-const ImageDims=[[207,194],[207,201],[207,182],[181,207],[207,183],[111,207],[207,205],[207,175],[206,207],[189,207],[167,207],[183,207],[207,164],[207,203],[207,193],[207,184],[207,198],[207,196],[207,141],[207,200],[202,207],[207,166],[191,207],[207,188],[207,197],[207,203],[207,202],[201,207],[173,207],[207,158],[204,207],[207,187],[172,207],[186,207],[207,205],[149,207],[182,207],[193,207],[207,204],[167,207],[205,207],[207,205],[192,207],[207,189],[207,200],[207,173],[196,207],[207,206],[129,207],[207,207],[207,178],[207,146],[89,207],[207,145],[179,207],[195,207],[167,207],[193,207],[207,163],[207,188],[97,207],[207,159],[207,174],[189,207],[207,189],[197,207],[199,207],[178,207],[207,185],[207,172],[207,190],[194,207],[181,207],[207,196],[207,165],[207,180],[207,200],[207,203],[207,205],[186,207],[205,207],[207,192],[207,168],[207,203],[207,200],[207,207],[207,195],[207,207],[207,197],[191,207],[202,207],[207,204],[207,195],[204,207],[207,207],[207,176]];
+const ImageDims=[[207,188],[203,207],[207,190],[183,207],[207,191],[119,207],[200,207],[207,184],[200,207],[188,207],[169,207],[178,207],[207,171],[207,204],[207,198],[207,185],[207,196],[207,179],[207,156],[207,187],[198,207],[207,166],[193,207],[207,189],[207,195],[204,207],[207,203],[207,205],[182,207],[207,157],[207,206],[207,183],[173,207],[192,207],[207,205],[148,207],[178,207],[192,207],[204,207],[176,207],[206,207],[207,202],[178,207],[207,193],[207,202],[207,182],[186,207],[205,207],[131,207],[204,207],[207,181],[207,147],[95,207],[207,149],[182,207],[191,207],[169,207],[196,207],[207,164],[207,189],[100,207],[207,161],[207,175],[187,207],[207,190],[196,207],[189,207],[180,207],[207,184],[207,177],[207,191],[192,207],[182,207],[207,196],[207,172],[207,187],[207,204],[207,207],[207,200],[182,207],[195,207],[207,203],[207,168],[198,207],[206,207],[194,207],[207,199],[203,207],[207,204],[188,207],[197,207],[207,205],[207,200],[207,207],[207,204],[207,179]];
 // Physical spans in the same scale as the furniture. The center-to-base offset
 // depends on the sprite silhouette, so flat things really rest on the surface.
 const spans=[
@@ -248,7 +248,7 @@ const routes=[
 [6,51,50,49,55,0],[17,16,15,80,42,12],[23,41,22,86,21,20],[29,24,25,91,27,26],[39,35,33,93,32,34],
 [0,1,55,76,50,6],[42,19,18,83,63,17],[22,8,20,87,23,21],[28,31,27,90,29,25],[36,37,34,94,39,35]];
 const briefs=['找齐三只派，纸箱可以留到最后','先沿码头找信封，给帆船留出空位','先拿向日葵，蝴蝶藏在花间','先收小火车，再找车身下的玩具','从热可可开始，找齐窗边的冬装','先移茶叶罐，取出最后一只樱桃派','移开木箱，在船帆与信封之间选一单','移走花箱，先找水壶或盆花','挪开玩具箱，找出压住的兔子','先搬柴火，让提灯露出来','从藤篮下找果酱，或从另一侧找三明治','隔着两层包裹，先取救生圈或望远镜','从蕨盆栽下放出蝴蝶，或去采蘑菇','穿过小隧道找赛车，另一侧藏着小火车','先挪毛线篮，挑雪人或手套优先','面包箱分两侧，先收牛角包可少占一格','蓝背包下的钥匙比漂流瓶更容易取出','花束压住盆花，先收柠檬少腾一格','娃娃屋后有火箭，先收木马更省位置','雪靴下找松果，先装袜子能少占一格'];
-function makeStage(lv,mode=18){return ground(weave(delivery(lv)))}
+function makeStage(lv,mode=18){return ground(weave(delivery(lv,true),true))}
 function layoutBase(lv,mode=18){
  if(lv===0&&mode!==112){
  let a=classic(0,mode);a.layout=13;
@@ -260,12 +260,12 @@ function layoutBase(lv,mode=18){
  if(!lv)return classic(lv,mode);
  return delivery(lv)
 }
-function delivery(lv){
+function delivery(lv,updated=false){
  const ri=lv%5,tier=Math.floor(lv/5),base=classic(ri+5,112),pool=base.piles.filter(p=>p.stack.length&&p.cy>.272&&p.cy<.939);
  const order=[...new Set([...routes[lv],...Rooms[ri].ids])].slice(0,[9+ri,15+ri,25,18+ri][tier]);
  const need={},got={},piles=[],plan=[];let count=0;
  const depth=tier===3?[[1,2,2],[2,1,2],[2,1,1],[2,1,2],[2,1,2]][ri]:[tier,tier,tier],g=depth.reduce((a,b)=>a+b);
- const total=[30+ri*5,68+ri*4,ri===1?148:116+ri*4,85+ri*5][tier];
+ const total=updated?[44,52,58,66,72,80,88,92,98,104,112,125,130,136,142,112,119,124,131,138][lv]:[30+ri*5,68+ri*4,ri===1?148:116+ri*4,85+ri*5][tier];
  let seed=(lv*345678+37)>>>0;let rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  let anchors=tier===3?[
  [[.27,.56],[.74,.63],[.5,.84]],
@@ -365,7 +365,7 @@ function suggest(s,req=null){
 if(typeof module!=='undefined')module.exports={makeStage,take,exchange,done,suggest,LEVELS,Rooms,Names,classic,surfaces,briefs};
 
 const atlas=Names.map((name,id)=>({name,id,column:id%8,row:id>>3,material:[12,13,43,59,68,77,80,82].includes(id)?0:[2,5,6,34,47,53,57,74,85].includes(id)?1:[9,32,33,37,58,64,69,92].includes(id)?2:3}));if(typeof module!=="undefined")module.exports.atlas=atlas;
-const footRatio=[0.4011,0.4145,0.3788,0.4368,0.3832,0.4324,0.4324,0.3654,0.4324,0.4279,0.4279,0.4324,0.3341,0.419,0.4011,0.3788,0.4145,0.4056,0.2806,0.4056,0.4234,0.3431,0.4324,0.3877,0.41,0.4234,0.4234,0.4368,0.4279,0.3207,0.4368,0.3922,0.4368,0.4368,0.4324,0.4368,0.4368,0.4324,0.4234,0.4368,0.4324,0.4279,0.4324,0.3922,0.4145,0.3609,0.4368,0.4324,0.4279,0.4324,0.3654,0.2984,0.4324,0.2984,0.4324,0.4324,0.4324,0.4368,0.3341,0.3832,0.4368,0.3252,0.3341,0.4324,0.3966,0.4324,0.4368,0.4324,0.3832,0.352,0.3922,0.4324,0.4324,0.4011,0.3431,0.3699,0.4145,0.4234,0.4279,0.4368,0.4324,0.3966,0.3386,0.4279,0.4145,0.4368,0.41,0.4324,0.4056,0.4324,0.4279,0.419,0.4011,0.4324,0.4324,0.3609];
+const footRatio=[0.3877,0.4324,0.3966,0.4324,0.4011,0.4368,0.4368,0.3788,0.4324,0.4368,0.4324,0.4368,0.352,0.4234,0.41,0.3832,0.4056,0.3743,0.3163,0.3788,0.4324,0.3431,0.4368,0.3922,0.41,0.4368,0.4279,0.4324,0.4279,0.3252,0.4324,0.3832,0.4368,0.4324,0.4324,0.4368,0.4324,0.4368,0.4368,0.4368,0.4368,0.4234,0.4324,0.4056,0.4234,0.3788,0.4324,0.4368,0.4324,0.4368,0.3743,0.2984,0.4368,0.3074,0.4368,0.4324,0.4324,0.4368,0.3341,0.3877,0.4368,0.3297,0.3341,0.4368,0.3922,0.4324,0.4368,0.4368,0.3788,0.3699,0.3966,0.4324,0.4279,0.4011,0.3565,0.3877,0.4234,0.4324,0.419,0.4368,0.4324,0.4234,0.3431,0.4324,0.4324,0.4368,0.4145,0.4279,0.419,0.4324,0.4324,0.4234,0.4145,0.4368,0.4279,0.3743];
 // Normalized support footprints traced inside each piece of furniture.
 // Coordinates are percentages of the original square scene. No vertical faces.
 const landingZones=[[["table",21,61,40,49,79,61,58,75],["counter",64,31,70,27.6,99,36.5,99,43],["bench",14,81,20,78,44,87,38,90],["floor",1,74,18.4,64.5,18.7,73.5,1,85],["floor",1,85,11.5,79.5,12,98,1,98],["floor",89.5,71,99,66,99,98,91,98],["floor",61.5,95,75.5,88,82,94.5,88,98.5,61.5,98.5],["floor",13.5,95,17.5,94,29,99,13,99],["floor",44.8,92,55,96,55,99,44,99],["floor",31,95,35,97,35,99,27,99],["seat",74,75,78.5,71,80,72,80,77,77.5,77.7],["seat",30,52.8,36,50,38,50.5,32,54]],[["table",16,48,32,42.5,77,60,61,67.7],["counter",2,37,41,27.3,45,28.6,2,40.5],["counter",56,32.1,62,30,99,41.3,99,46],["floor",1,52,13.6,48,13.8,64,1,73],["floor",2,72,15.5,64.5,17,76,13,74],["floor",28.8,71,32,70,38,74,38,81,30,85],["floor",28,84,43,82,54,79.4,63,85,71,81,71,99,28,99],["floor",80,60,86,56,99,63,99,76,91,74,80,76],["floor",65,83.5,77,76,79,78.8,72,81.7,71,89],["floor",95.8,79,99,78,99,98,94,98],["seat",19,61.5,22,59.5,26,61,23,63],["seat",41,71,45,68.5,50,71,45,73],["basket",6,80,13.6,76.6,23,81.5,17,84.9],["basket",75,83,89,78.6,92,82,80,86.3]],[["table",16,55.7,42.1,42.9,81.5,62.7,56,76.6],["counter",13,42,38,30,43,32,14,45],["counter",53,27.5,58,24.8,82,34,82,39.5],["floor",2,57,12,51,14,53,14,73,1,79],["floor",2,80,15.8,74,18,75.2,29,70.2,36.5,74.8,24,88,12,88,2,82],["floor",2,83,31,78,51,89,52,98,1,98],["floor",37,80,48,84,52,82.5,52,93,44,95],["floor",59,92,71.5,86,69,98,59,98],["floor",86,56,98,61,99,75,82,83,82,80,86,78],["floor",65,83,78,76,78,81,68,86],["bench",72.5,92.5,98.8,77.8,99,99,83,99]],[["table",16,54,57,43,83,57,36,69],["counter",1,35.6,36,21,40,22.5,1,40.5],["counter",61,23.5,65,21,99,34,99,39.6],["floor",1,58.5,14,51,14.5,70,1,75],["floor",1,74,12,71.5,16,74.5,23,79,22.6,83,12,74],["floor",23.8,81,32,88.5,46,85.6,57,83,67.5,80,79,76.5,82,81,82,99,16,99,23.8,95],["floor",85.3,52,98.7,59,99,77,91,75.6,84.4,78],["floor",82.3,91,84,93,88,92,91,95,98,94,99,99,81,99],["seat",85,79.7,90,77,95.5,79.6,91,81.4],["basket",2,80,11.5,75.7,20,81,7.5,85.7]],[["table",30,75,57,63.5,71,70.8,46,82.6],["counter",59,39.5,67,36,98,50.3,91,53.5],["sofa",16.5,66.4,39.8,55.8,47.1,59.7,20.5,72.4],["floor",52.6,58.5,58.5,57,91,73.8,97,72,98.8,88,76,83,72.6,79.2,72.6,70,56.5,62,52.6,64],["floor",76.5,81,99,85,99,99,76.5,99],["floor",1,86,12.6,82,20,84.6,20.6,98.7,1,98.7],["floor",18.6,83.2,28,78.2,29.6,81.6,23.5,84.9],["floor",36.7,89.8,46.8,93.6,59,87.6,59.8,99,36.7,99],["floor",23,99,36,94.3,44,99],["floor",56,98.5,61,95.2,66.2,97.3,73.8,93.5,76,99],["seat",23.6,85.2,28.3,82.3,34.5,85.3,29,88.1],["seat",62.1,84.6,68.3,81.4,73.1,83.9,66.5,87.1]]];
@@ -386,10 +386,10 @@ const pointCache=[];
 function samples(ri){
  if(pointCache[ri])return pointCache[ri];
  let r=rng(763+ri),list=[];
- for(let [index,z] of landingZones[ri].entries()){
+ for(let [index,z] of landingZones[ri].entries()){if(z.handPlaced)continue;
  let xx=z.filter((_,i)=>i%2),yy=z.filter((_,i)=>i&&!(i%2));
  let x0=Math.min(...xx),x1=Math.max(...xx),y0=Math.min(...yy),y1=Math.max(...yy);
- for(let y=Math.max(30,y0);y<Math.min(y1,97.4);y+=.81)for(let x=Math.max(4.8,x0);x<Math.min(x1,95);x+=.88){
+ for(let y=Math.max(25.5,y0);y<Math.min(y1,97.4);y+=.81)for(let x=Math.max(4.8,x0);x<Math.min(x1,95);x+=.88){
  let X=x+r()*.68,Y=y+r()*.66;
  if(!supported(z,X,Y,1.11))continue;
  let w=1.11;while(w<3.7&&supported(z,X,Y,w+.18))w+=.18;
@@ -434,7 +434,7 @@ function ground(s){
  let {x,y,type,space,w,nearest}=loc;
  // Keep floor items in front of the flower-shop table stretcher.
  if(s.ri===2&&type==='floor'&&x>14&&x<83&&y<95.5-Math.abs(x-56)*.508)continue;
- if(s.layout===14){
+ if(s.layout>=14){
  if(s.ri===4&&loc.index===3&&x<76)continue;
  if(s.ri===4&&loc.index===7&&y<94-Math.abs(x-47)*.5)continue;
  if(s.ri===0&&loc.index===6&&y<91)continue;
@@ -445,8 +445,8 @@ if(heavy&&type!=='floor')continue;
  if(type==='seat'&&span>11.5)continue;
  if(s.short&&type==='floor'&&ids[0]!==59)continue;
  if(s.short&&p.i<9&&type!=='table')continue;
- let factor=s.layout===14?Math.min(1,10.5/span):s.short?1:Math.min(1,9.7/span);
- let size=Math.min(factor*span,w*4.7,(y-24)*1.7,Math.min(x,100-x)*2.08);
+ let factor=s.layout===15?Math.min(1,(8.8+y*.032)/span):s.layout>=14?Math.min(1,10.5/span):s.short?1:Math.min(1,9.7/span);
+ let size=Math.min(factor*span,w*4.7,(y-(s.layout===15?20:24))*1.7,Math.min(x,100-x)*2.08);
  if(size<6.35&&span>6.35)continue;
  let dist=Math.hypot(x-X,y-Y);
  let score=-dist*(s.short?2.6:1)-Math.max(0,span-size)*2.1;
@@ -458,10 +458,10 @@ if(heavy&&type!=='floor')continue;
  if(type==='floor'&&!heavy)score-=4;
  if(type==='sofa'&&cozy)score+=29;
  if(type==='seat'||type==='basket')score-=3;
- if(s.layout===14&&p.i<3&&Math.abs(x-50)>18)score-=40; if(s.short&&p.i<3&&Math.abs(x-50)>16)score-=100;
- let gap=(size+nearest)*.42;
- score+=Math.min(space,11)*.52-Math.max(0,gap-space)*8-Math.max(0,5.65-space)*58;
- if(s.layout===14){
+ if(s.layout>=14&&p.i<3&&Math.abs(x-50)>18)score-=40; if(s.short&&p.i<3&&Math.abs(x-50)>16)score-=100;
+ let gap=(size+nearest)*(s.layout===15?.365:.42);
+ score+=Math.min(space,11)*(s.layout===15?.30:.52)-Math.max(0,gap-space)*8-Math.max(0,5.65-space)*58;
+ if(s.layout>=14){
  for(let q of seenSpots.get(ids[0])||[]){
  let delta=Math.hypot(q.x-x,q.y-y);
  score-=Math.max(0,22-delta)*2+Math.max(0,13-delta)*4;
@@ -471,6 +471,24 @@ if(heavy&&type!=='floor')continue;
  if(type==='counter')score+=5;
  if(type==='sofa'&&cozy)score-=9;
 }
+ 
+ if(s.layout===15){
+   
+   if(type==='floor'&&ids.some(id=>[2,5,6,47,48,52,53,54,57,74,75,79].includes(id)))score-=s.ri===0?18:7;
+   if(type==='floor'&&ids.includes(75)&&!heavy)continue;
+   if(type==='floor'&&ids.includes(6)&&s.lv===0)continue;
+   if(type==='counter'&&ids.some(id=>[6,2,47,48,52,53,54,57,74,75,79].includes(id)))score+=7;
+   let samePlane=space/(size+nearest);
+   score-=Math.max(0,.38-samePlane)*190;
+   score-=Math.max(0,6.1-space)*25;
+   if(type==='counter'&&y<44)score+=7;
+   if(type==='table'&&y<59)score+=4;
+   if(Math.abs(x-50)<24)score+=6;
+   if(p.i===0&&s.lv===0)score-=1.35*Math.hypot(x-48,y-60);
+   if(type==='floor'&&s.ri===1&&loc.index===6&&x<35&&y<87)continue;
+   if(type==='floor'&&s.ri===4&&loc.index===3&&x<79)continue;
+   if(type==='floor'&&s.ri===3&&loc.index===5&&x>72&&x<81&&y<82)continue;
+ }
  if(score>best){best=score;choice={...loc,size}}
  }
  if(!choice)throw Error('missing support '+s.lv+' '+p.i);
@@ -478,13 +496,17 @@ if(heavy&&type!=='floor')continue;
  seenSpots.get(ids[0]).push({x,y});
  p.surface=index;p.x=p.cx=x/100;p.y=y/100;
  for(let [d,v] of p.stack.entries()){
- v.size*=size/span;v.angle=s.layout===14?v.angle:Math.max(-.045,Math.min(.045,v.angle));
+ v.size*=size/span;if(s.layout===15){v.size=Math.min(v.size*(.90+y*.00138),size*.01);v.angle*=standing.has(v.id)?.5:1.25;}v.angle=s.layout>=14?v.angle:Math.max(-.045,Math.min(.045,v.angle));
  v.h=v.size*footRatio[v.id];
  v.dx=0;v.dy=0;
  if(d){
- let dir=(d%2?1:-1)*(s.layout===14&&p.i%2?-1:1);
- for(let k of s.layout===14?[3.65,3.1,2.6,2.1,1.6,1,.6]:[1.85,1.4,1,.65,.35]){
- let dx=dir*k,dy=-k*(s.layout===14?.68:.55);
+ let dir=(d%2?1:-1)*(s.layout>=14&&p.i%2?-1:1);
+ for(let k of s.layout>=14?[3.65,3.1,2.6,2.1,1.6,1,.6]:[1.85,1.4,1,.65,.35]){
+ let dx=dir*k,dy=-k*(s.layout>=14?.68:.55);
+ if(s.layout===15){
+   dx*=d===1?.9:1.08;dy*=(d===1?.84:1.34);
+   if(k>1.7&&Math.abs(dx)>Math.min(v.size,p.stack[0].size)*46)continue;
+ }
  if(supported(z,x+dx,y+dy,v.size*20)){v.dx=dx/100;v.dy=dy/100;break}
  if(supported(z,x-dx,y+dy,v.size*20)){v.dx=-dx/100;v.dy=dy/100;break}
  }
@@ -496,13 +518,13 @@ if(heavy&&type!=='floor')continue;
  if(d<t.space){t.space=d;t.nearest=size}
  }
  }
- landingCache.set(key,JSON.stringify(s.piles));return s
+ if(s.layout===15){balance(s);detail(s);fan(s)}landingCache.set(key,JSON.stringify(s.piles));return s
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{ground,landingZones,supported,footRatio});
 
 // Place mixed groups from the current and upcoming baskets. Only designated
 // 'lids' invert the queue, so an entire run can be planned without a swap.
-function weave(s){
+function weave(s,updated=false){
  
  const r=rng(6343+s.lv*271), ids=s.order, tier=Math.floor(s.lv/5),left=ids.map(id=>s.need[id]);
  const food=new Set([0,3,4,7,8,34,46,50,51,55]),floor=new Set([94,95,14,81,83,88]);
@@ -512,7 +534,7 @@ function weave(s){
  let i=piles.length,origin=src[i]||{cx:.12+.76*r(),cy:.34+.56*r()};
  let stack=group.map((j,d)=>{
   let id=ids[j];left[j]--;
-  let size=Math.min(.114,Math.max(.079,spans[id]*.0116))*(d?1:.99);
+  let size=updated?Math.min(.119,Math.max(.065,spans[id]*.0098+.004)):Math.min(.114,Math.max(.079,spans[id]*.0116))*(d?1:.99);
   return {id,n:n++,size,h:size*footRatio[id],angle:(r()-.5)*(standing.has(id)?.09:.32),dx:0,dy:0}
  });
  piles.push({i,stack,x:origin.cx,y:origin.cy,cx:origin.cx,cy:origin.cy,gate,stamp:false})
@@ -537,11 +559,11 @@ function weave(s){
  }
  // Mix adjacent deliveries without duplicates, with visible singles for every starting basket.
  for(let i=0;i<3;i++)if(left[i]>0)put([i]);
- let target=[36,44,50,43][tier];
+ let target=updated?[39,47,56,51][tier]:[36,44,50,43][tier];
  while(left.some(x=>x>0)){
   let first=left.findIndex(x=>x>0),group=[first],remaining=left.reduce((a,b)=>a+b);
   let depth=Math.min(3,Math.max(1,Math.ceil(remaining/Math.max(1,target-piles.length))));
-  if(depth===1&&remaining>4&&r()<.32)depth=2;
+  if(depth===1&&remaining>4&&r()<(updated?.19:.32))depth=2;
   while(group.length<depth){
    let prev=group[group.length-1],choices=left.map((v,j)=>({v,j})).filter(({j,v})=>v>0&&j>prev&&group.every(x=>compatible(x,j))).slice(0,6);
    if(!choices.length)break;
@@ -552,11 +574,86 @@ function weave(s){
  }
  if(n!==s.count||left.some(x=>x))throw Error('basket counts');
  for(let j of [0,Math.floor(.46*piles.length),piles.length-1])piles[j].stamp=true;
- s.piles=piles;s.plan=[];s.layout=14;s.pan=.5;
+ s.piles=piles;s.plan=[];s.layout=updated?15:14;s.pan=.5;
  let c=JSON.parse(JSON.stringify(s));
  while(!done(c)){
   let p=suggest(c)?.p;if(!p||!take(c,p.i)||c.bag.length>=LIMIT)throw Error('stuck '+s.lv);
   s.plan.push(p.i);
  }
  return s
+}
+
+// Fan out the buried objects within their furniture surface. Score their
+// exposure against neighbouring silhouettes as well as their own pile.
+function fan(s){
+ let points=s.piles.map(p=>({x:p.x,y:p.y-p.stack[0].h,r:p.stack[0].size,p}));
+ for(let p of s.piles){
+  let z=landingZones[s.ri][p.surface],parent=p.stack[0];
+  for(let i=1;i<p.stack.length;i++){
+   let v=p.stack[i],dir=(p.i+i)%2?1:-1,chosen=null,best=-Infinity;
+   for(let dx of [0,.012,-.012,.025,-.025,.032,-.032,.039,-.039,.045,-.045]){
+    for(let dy of [-.008,-.016,-.024,-.032,-.039,0]){
+     let x=p.x+dx,y=p.y+dy;
+     if(x<v.size*.47||x>1-v.size*.47||!supported(z,x*100,y*100,v.size*20))continue;
+     let dist=Math.hypot(dx,dy+parent.h-v.h),ideal=(v.size+parent.size)*.237;
+     let score=-Math.abs(dist-ideal)*260+dir*dx*21-Math.abs(dy+.022)*46;
+     for(let q of points){
+      if(q.p===p&&!q.sub)continue;
+      let gap=Math.hypot(x-q.x,y-v.h-q.y);
+      score-=Math.max(0,(q.r+v.size)*(q.sub?.22:.285)-gap)*(q.sub?140:230);
+     }
+     if(score>best){best=score;chosen={dx,dy}}
+    }
+   }
+   if(chosen)Object.assign(v,chosen);
+   points.push({x:p.x+v.dx,y:p.y+v.dy-v.h,r:v.size,p,sub:true});
+  }
+ }
+}
+
+function balance(s){
+ const factors=s.piles.map(p=>{
+  let f=1;
+  for(let q of s.piles){
+   if(q===p)continue;
+   let d=Math.hypot(p.x-q.x,p.y-q.y);
+   let w=(p.stack[0].size+q.stack[0].size)*.5;
+   f=Math.min(f,Math.max(.76,d/(.706*w)));
+  }
+  return f;
+ });
+ for(let p of s.piles){
+  for(let v of p.stack){
+   let a=factors[p.i];
+   v.size=Math.min(v.size,Math.max(.065,v.size*a));
+   v.h=v.size*footRatio[v.id];
+  }
+  p.cy=p.y-p.stack[0].h;
+ }
+}
+
+landingZones[3].push(Object.assign(['counter',41.7,25.9,45.5,24.7,54,24.8,58,26.3,53,27.8,46,27.9],{handPlaced:true}));
+landingZones[4].push(Object.assign(['floor',49,48,54,46.6,58.4,48.6,58,53.4,54,53,50,50],{handPlaced:true}));
+function detail(s){
+ function move(i,x,y,index,cap){
+  let p=s.piles[i];p.x=p.cx=x;p.y=y;p.surface=index;
+  for(let v of p.stack){v.dx=v.dy=0;v.size=Math.min(v.size,cap);v.h=footRatio[v.id]*v.size}
+  p.cy=y-p.stack[0].h
+ }
+ if(s.ri===3){
+   let i=({3:4,8:17,13:48,18:43})[s.lv];
+   if(s.lv===8){
+     let k=s.piles.find(t=>t.i!==17&&!t.stack.some(v=>[88,81,83,14].includes(v.id))&&t.surface===5&&t.stack.length===1);
+     if(k){move(i,k.x,k.y,k.surface,.071);i=k.i}
+     else i=s.piles.find(t=>t.stack.every(v=>![88,81,83,14].includes(v.id))&&t.stack.length===1).i;
+   }
+   move(i,.501,.265,10,.072);
+ }
+ if(s.lv===19){
+  move(40,.546,.502,12,.082);
+  move(31,.498,.795,0,.082);
+  move(16,.465,.725,0,.075);
+  let a=s.piles[16].stack,b=s.piles[31].stack;
+  for(let v of a){v.size=Math.max(.07,v.size);v.h=v.size*footRatio[v.id]}
+ }
 }
