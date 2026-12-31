@@ -38,16 +38,16 @@ function statusPanel(){
 let pendingWon=false;let session=Date.now().toString(36),seq=0,events=[],once=new Set();
 function logEvent(kind,detail={},single=false){
  if(demo)return;if(single&&once.has(kind))return;once.add(kind);
- const event={id:session+'-'+(++seq),version:'V2.3',layout:s.layout||12,stage:s.lv+1,group:cfg.group||'-',ms:Math.round(performance.now()),kind,...detail};
+ const event={id:session+'-'+(++seq),version:'V2.4',layout:s.layout||12,stage:s.lv+1,group:cfg.group||'-',ms:Math.round(performance.now()),kind,...detail};
  events.push(event);if(events.length>2500)events.shift()
 }
 function exportLog(){let link=document.createElement('a');link.download='CozyTrek-trial.json';link.href=URL.createObjectURL(new Blob([JSON.stringify(events)]));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)}
 function pack(){
- return JSON.stringify({format:2,levels:'2.3',assets:'1.1',cfg,s,undo:historyList.slice(-8)})
+ return JSON.stringify({format:2,levels:'2.4',assets:'1.1',cfg,s,undo:historyList.slice(-8)})
 }
 function valid(v){
  const t=v?.s;if(!t||(!t.layout&&t.lv>=15)||![undefined,2].includes(v.format)||!Number.isInteger(t.lv)||t.lv<0||t.lv>=LEVELS||!Array.isArray(v.cfg.won)||!v.cfg.won.every(n=>Number.isInteger(n)&&n>=0&&n<LEVELS))return false;
- const original=t.layout===13?makeStage(t.lv,t.short?t.count:112):ground(classic(t.lv,t.short?t.count:112));
+ const original=t.layout===14?makeStage(t.lv):t.layout===13?ground(layoutBase(t.lv,t.short?t.count:112)):ground(classic(t.lv,t.short?t.count:112));
  if(t.ri!==original.ri||t.count!==original.count||t.piles.length!==original.piles.length||t.slots.length!==3||t.bag.length>LIMIT||!Array.isArray(t.bag)||!Array.isArray(t.queue))return false;
  const ids=original.order,left=[...t.bag],open=t.slots.filter(n=>n!=null).concat(t.queue);
  if(![v.cfg.taught,v.cfg.reduce,v.cfg.sound].every(x=>typeof x==='boolean'))return false;
@@ -100,7 +100,9 @@ function init(){let recovery;
  cfg.group=Math.random()<.5?'A':'B';cfg.mode=cfg.group==='A'?18:12;
  }
  s=makeStage(0,cfg.mode);save()
- }if(!Array.isArray(cfg.posted))cfg.posted=[...new Set(cfg.won.map(n=>n%5))];logEvent('open');
+ }
+ if(s.layout===13&&s.piles.reduce((a,p)=>a+p.stack.length,0)===s.count&&s.lv===0&&!cfg.won.length){s=makeStage(0);historyList=[];save()}
+ if(!Array.isArray(cfg.posted))cfg.posted=[...new Set(cfg.won.map(n=>n%5))];logEvent('open');
 scene();if(done(s)){if(cfg.posted.includes(s.ri))finish();else mail()}else if(s.bag.length===LIMIT)overload();
 }
 let lastVoice=-1;
@@ -193,12 +195,16 @@ $('sun').innerHTML='<i class="lights"></i>';
  draw();hud();
  if(!demo&&!cfg.taught&&!app.classList.contains("clean")&&s.lv===0&&s.plan.length===s.piles.reduce((a,p)=>a+p.stack.length,0)){
  nudgeT=setTimeout(()=>{if(!cfg.taught&&modal.hidden&&!selection&&!app.classList.contains('clean')){
-   $('nudge').hidden=false;$('nudge').textContent='左右滑动找物，点上方订单查看图样';
+   $('nudge').hidden=false;$('nudge').textContent='先找樱桃派，左右滑动能看到更多物品';
    let a=suggest(s,50);if(a)mark(a.p,2900);nudgeT=setTimeout(()=>$('nudge').hidden=true,3000)
  }},4200)}
 }
 
 function hud(){
+ let pc=Math.round(100*(1-map.length/s.count));
+ $('tidy').style.setProperty('--done',pc+'%');$('tidy').setAttribute('aria-label','已收拾 '+pc+'%');
+ let next=s.queue[0]; $('coming').innerHTML=next==null?'':'<span>下一篮</span>'+sprite(next);$('coming').hidden=next==null;
+
  $('targets').innerHTML=s.slots.map((id,k)=>id==null?'<button class="order" aria-label="订单已完成" disabled>'+svg('check')+'</button>':'<button class="order" data-k="'+k+'" aria-label="'+Names[id]+'，已收集'+s.got[id]+'件，共'+s.need[id]+'件">'+sprite(id)+'<span class="targetName" data-size="'+Names[id].length+'">'+Names[id]+'</span><span class="num" style="--pct:'+(s.got[id]/s.need[id]*100)+'%">'+s.got[id]+'/'+s.need[id]+'</span></button>').join('');
 
 $('rack').classList.toggle('warn',s.bag.length>=4);
@@ -220,7 +226,7 @@ function draw(part){
  }
  let previous=map;map=items.sort((a,b)=>a.z-b.z||a.x-b.x);
  for(let {v,x,y,z,d,p} of map){
- if(!d||v.fx){let h=v.h;html+='<span data-owner="'+p.i+'" class="contact" style="left:'+x*100+'%;top:'+(y+h)*100+'%;width:'+(v.size*(ImageDims[v.id][0]/Math.max(...ImageDims[v.id]))*89)+'%;height:'+(v.size*22)+'%;z-index:'+(z-1)+'"></span>'}
+ if(!d||v.fx||s.layout===14){let h=v.h;html+='<span data-owner="'+p.i+'" class="contact" style="left:'+x*100+'%;top:'+(y+h)*100+'%;width:'+(v.size*(ImageDims[v.id][0]/Math.max(...ImageDims[v.id]))*89)+'%;height:'+(v.size*22)+'%;z-index:'+(z-1)+'"></span>'}
  html+='<div role="button" tabindex="'+(d?-1:0)+'" aria-label="'+Names[v.id]+'" data-p="'+p.i+'" data-id="'+v.id+'" id="it'+v.n+'" class="item piece '+(d?'under':'')+'" style="background-position:'+(v.id%8*100/7)+'% '+((v.id>>3)*(100/11))+'%;left:'+x*100+'%;top:'+y*100+'%;z-index:'+z+';width:'+v.size*100+'%;--a:'+v.angle+'rad"></div>'
  }
  
@@ -299,7 +305,7 @@ function choose(m){
  draw(m.p);hud();
  if(m.p.stack.length){let a=m.p.stack[0];motion($('it'+a.n),[{translate:(a.dx*board.clientWidth)+'px '+(a.dy*board.clientHeight)+'px',scale:.93},{scale:1.08,offset:.67},{translate:'0px 0px',scale:1}],240)}
  if(!done(s)&&!map.some(v=>!v.d&&inFrame(v.x)))reveal(suggest(s)?.p);if(result.k<0){let n=s.bag.length;
- if(n===1)toast(Names[m.v.id]+'先暂存，轮到时自动装单',1600);
+ if(n===1)toast(Names[m.v.id]+'先暂存，轮到时自动入篮',1600);
  if(n>=4&&n<LIMIT)toast('只剩 '+(LIMIT-n)+' 格，可以点暂存物换单',1800)}
  eventFX(result,oldBag,from)
 }
@@ -381,7 +387,7 @@ function finish(){
  show(final?'小镇全部整理好了':'小铺焕然一新','<small>第 '+(s.lv+1)+' 关　·　'+Rooms[s.ri].name+'　·　收好 '+s.count+' 件</small><div class="post"><img src="'+post(final?5:s.ri)+'" alt="小猫旅行明信片"></div><b>'+ (final?'回家的路':Rooms[s.ri].card)+'</b><p>明信片碎片 3/3　 ·　 已完成 '+cfg.won.length+'/20 关</p>'+bar(btn('地图','levels'),btn('相册','album'),btn(final?'再玩一次':'下一关',final?'replay':'next',true)),false);
  burst(modal.querySelector('.post'),26);sound('end')
 }
-function begin(n){let last=s.lv;once.clear();app.classList.remove('expanded');$('title').setAttribute('aria-expanded','false');s=makeStage(n,cfg.mode);logEvent(n===last?"retry":"start",{from:last+1});historyList=[];scene();save();if(n>0)toast((n>=15?'数字是遮挡层数。':'')+briefs[n],3650)}
+function begin(n){let last=s.lv;once.clear();app.classList.remove('expanded');$('title').setAttribute('aria-expanded','false');s=makeStage(n,cfg.mode);logEvent(n===last?"retry":"start",{from:last+1});historyList=[];scene();save();if(n>0)toast(n<2?'先装满一篮，下一篮会自动补上':n<5?'移开前面的物品，就能拿到后面那件':n<10?'点暂存格里的物品，可以换到当前篮子':n<15?'看清露出的边角，再决定从哪一堆开始':'留意下一篮，暂存的物品会自动装入',2400)}
 function change(n){
  if(s.lv===n){if(done(s))begin(n);else closeDialog();return}
  if(!done(s)&&historyList.length){show('切换关卡','<p>将从头开始第 '+(n+1)+' 关。当前这一局的进度会重置，获得的明信片会保留。</p>'+bar(btn('留在本关','close'),btn('去第 '+(n+1)+' 关','go:'+n,true)));return}
@@ -431,7 +437,7 @@ let resumeCozy=false;try{resumeCozy=!!localStorage.getItem(storeId)}catch{}
 init();
 const enterCozy=document.getElementById('enterGame');
 enterCozy.textContent=resumeCozy?'继续游戏':'开始游戏';enterCozy.disabled=false;
-enterCozy.onclick=()=>{document.getElementById('welcome').hidden=true;window.dispatchEvent(new Event('resize'))};
+enterCozy.onclick=()=>{document.getElementById('welcome').hidden=true;if(!cfg.taught&&s.lv===0&&modal.hidden){clearTimeout(nudgeT);let a=suggest(s,50);if(a)mark(a.p,1750)}window.dispatchEvent(new Event('resize'))};
 
 if(location.protocol!=='file:'&&typeof offlineData==='undefined'){
  let l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);

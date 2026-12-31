@@ -248,7 +248,7 @@ const routes=[
 [6,51,50,49,55,0],[17,16,15,80,42,12],[23,41,22,86,21,20],[29,24,25,91,27,26],[39,35,33,93,32,34],
 [0,1,55,76,50,6],[42,19,18,83,63,17],[22,8,20,87,23,21],[28,31,27,90,29,25],[36,37,34,94,39,35]];
 const briefs=['找齐三只派，纸箱可以留到最后','先沿码头找信封，给帆船留出空位','先拿向日葵，蝴蝶藏在花间','先收小火车，再找车身下的玩具','从热可可开始，找齐窗边的冬装','先移茶叶罐，取出最后一只樱桃派','移开木箱，在船帆与信封之间选一单','移走花箱，先找水壶或盆花','挪开玩具箱，找出压住的兔子','先搬柴火，让提灯露出来','从藤篮下找果酱，或从另一侧找三明治','隔着两层包裹，先取救生圈或望远镜','从蕨盆栽下放出蝴蝶，或去采蘑菇','穿过小隧道找赛车，另一侧藏着小火车','先挪毛线篮，挑雪人或手套优先','面包箱分两侧，先收牛角包可少占一格','蓝背包下的钥匙比漂流瓶更容易取出','花束压住盆花，先收柠檬少腾一格','娃娃屋后有火箭，先收木马更省位置','雪靴下找松果，先装袜子能少占一格'];
-function makeStage(lv,mode=18){return ground(layoutBase(lv,mode))}
+function makeStage(lv,mode=18){return ground(weave(delivery(lv)))}
 function layoutBase(lv,mode=18){
  if(lv===0&&mode!==112){
  let a=classic(0,mode);a.layout=13;
@@ -399,11 +399,11 @@ function samples(ri){
  return pointCache[ri]=list
 }
 function ground(s){
- let key=[s.lv,s.count,!!s.layout].join(':');
+ let key=[s.lv,s.count,s.layout].join(':');
  if(landingCache.has(key)){s.piles=JSON.parse(landingCache.get(key));return s}
  let pool=samples(s.ri).map(v=>({...v,space:100,nearest:0}));
  const hardFloor=new Set([94,95,14,81,83,88]),delicate=new Set([0,3,4,7,8,34,46,50,51,55]),soft=new Set([32,33,37,64,69,70,92,93,11,27,62]);
- let groups=s.piles.filter(p=>p.stack.length).map(p=>{
+ let seenSpots=new Map();let groups=s.piles.filter(p=>p.stack.length).map(p=>{
  let ids=p.stack.map(v=>v.id);
  let boots=ids.includes(94),heavy=ids.some(id=>hardFloor.has(id)),food=ids.some(id=>delicate.has(id)),cozy=ids.some(id=>soft.has(id));
  let span=Math.max(...p.stack.map(v=>v.size*100));
@@ -434,12 +434,18 @@ function ground(s){
  let {x,y,type,space,w,nearest}=loc;
  // Keep floor items in front of the flower-shop table stretcher.
  if(s.ri===2&&type==='floor'&&x>14&&x<83&&y<95.5-Math.abs(x-56)*.508)continue;
- if(heavy&&type!=='floor')continue;
+ if(s.layout===14){
+ if(s.ri===4&&loc.index===3&&x<76)continue;
+ if(s.ri===4&&loc.index===7&&y<94-Math.abs(x-47)*.5)continue;
+ if(s.ri===0&&loc.index===6&&y<91)continue;
+ if(s.ri===1&&loc.index===7&&x<81)continue;
+}
+if(heavy&&type!=='floor')continue;
  if(type==='sofa'&&(!cozy||food))continue;
  if(type==='seat'&&span>11.5)continue;
  if(s.short&&type==='floor'&&ids[0]!==59)continue;
  if(s.short&&p.i<9&&type!=='table')continue;
- let factor=s.short?1:Math.min(1,9.7/span);
+ let factor=s.layout===14?Math.min(1,10.5/span):s.short?1:Math.min(1,9.7/span);
  let size=Math.min(factor*span,w*4.7,(y-24)*1.7,Math.min(x,100-x)*2.08);
  if(size<6.35&&span>6.35)continue;
  let dist=Math.hypot(x-X,y-Y);
@@ -452,21 +458,33 @@ function ground(s){
  if(type==='floor'&&!heavy)score-=4;
  if(type==='sofa'&&cozy)score+=29;
  if(type==='seat'||type==='basket')score-=3;
- if(s.short&&p.i<3&&Math.abs(x-50)>16)score-=100;
+ if(s.layout===14&&p.i<3&&Math.abs(x-50)>18)score-=40; if(s.short&&p.i<3&&Math.abs(x-50)>16)score-=100;
  let gap=(size+nearest)*.42;
  score+=Math.min(space,11)*.52-Math.max(0,gap-space)*8-Math.max(0,5.65-space)*58;
+ if(s.layout===14){
+ for(let q of seenSpots.get(ids[0])||[]){
+ let delta=Math.hypot(q.x-x,q.y-y);
+ score-=Math.max(0,22-delta)*2+Math.max(0,13-delta)*4;
+ }
+ if(p.i<5&&y>89)score-=12;
+ if(type==='floor'&&food)continue;
+ if(type==='counter')score+=5;
+ if(type==='sofa'&&cozy)score-=9;
+}
  if(score>best){best=score;choice={...loc,size}}
  }
  if(!choice)throw Error('missing support '+s.lv+' '+p.i);
- let {x,y,index,size}=choice,z=landingZones[s.ri][index];p.surface=index;p.x=p.cx=x/100;p.y=y/100;
+ let {x,y,index,size}=choice,z=landingZones[s.ri][index];if(!seenSpots.has(ids[0]))seenSpots.set(ids[0],[]);
+ seenSpots.get(ids[0]).push({x,y});
+ p.surface=index;p.x=p.cx=x/100;p.y=y/100;
  for(let [d,v] of p.stack.entries()){
- v.size*=size/span;v.angle=Math.max(-.045,Math.min(.045,v.angle));
+ v.size*=size/span;v.angle=s.layout===14?v.angle:Math.max(-.045,Math.min(.045,v.angle));
  v.h=v.size*footRatio[v.id];
  v.dx=0;v.dy=0;
  if(d){
- let dir=d%2?1:-1;
- for(let k of [1.85,1.4,1,.65,.35]){
- let dx=dir*k,dy=-k*.55;
+ let dir=(d%2?1:-1)*(s.layout===14&&p.i%2?-1:1);
+ for(let k of s.layout===14?[3.65,3.1,2.6,2.1,1.6,1,.6]:[1.85,1.4,1,.65,.35]){
+ let dx=dir*k,dy=-k*(s.layout===14?.68:.55);
  if(supported(z,x+dx,y+dy,v.size*20)){v.dx=dx/100;v.dy=dy/100;break}
  if(supported(z,x-dx,y+dy,v.size*20)){v.dx=-dx/100;v.dy=dy/100;break}
  }
@@ -481,3 +499,64 @@ function ground(s){
  landingCache.set(key,JSON.stringify(s.piles));return s
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{ground,landingZones,supported,footRatio});
+
+// Place mixed groups from the current and upcoming baskets. Only designated
+// 'lids' invert the queue, so an entire run can be planned without a swap.
+function weave(s){
+ 
+ const r=rng(6343+s.lv*271), ids=s.order, tier=Math.floor(s.lv/5),left=ids.map(id=>s.need[id]);
+ const food=new Set([0,3,4,7,8,34,46,50,51,55]),floor=new Set([94,95,14,81,83,88]);
+ const compatible=(a,b)=>!(floor.has(ids[a])&&food.has(ids[b])||food.has(ids[a])&&floor.has(ids[b]));
+ let piles=[],n=0,src=s.piles;
+ function put(group,gate=false){
+ let i=piles.length,origin=src[i]||{cx:.12+.76*r(),cy:.34+.56*r()};
+ let stack=group.map((j,d)=>{
+  let id=ids[j];left[j]--;
+  let size=Math.min(.114,Math.max(.079,spans[id]*.0116))*(d?1:.99);
+  return {id,n:n++,size,h:size*footRatio[id],angle:(r()-.5)*(standing.has(id)?.09:.32),dx:0,dy:0}
+ });
+ piles.push({i,stack,x:origin.cx,y:origin.cy,cx:origin.cx,cy:origin.cy,gate,stamp:false})
+ }
+ // First the easy lane, then a fork and finally two staggered covers.
+ let lanes=tier?[3,3,3,3][tier]:Math.max(0,Math.min(3,s.lv-1));
+ let waves=tier===0?1:tier===1?2:tier===2?3:4;
+ for(let w=0;w<waves;w++){
+  let base=w*3;
+  if(base+5>=ids.length)break;
+  let laneOrder=mix([0,1,2],r).slice(0,lanes);
+  for(let [k,lane] of laneOrder.entries()){
+   let j=base+lane,options=[3,4,5].map(x=>x+base).filter(x=>compatible(j,x)&&left[x]>1);
+   if(!options.length||left[j]<1)continue;
+   let a=options[(k+s.lv+w)%options.length],group=[a,j];
+   if(tier>=2&&k!==w%3){
+    let b=options.find(v=>v!==a&&compatible(a,v)&&left[v]>1);
+    if(b!=null)group.unshift(b);
+   }
+   put(group,true);
+  }
+ }
+ // Mix adjacent deliveries without duplicates, with visible singles for every starting basket.
+ for(let i=0;i<3;i++)if(left[i]>0)put([i]);
+ let target=[36,44,50,43][tier];
+ while(left.some(x=>x>0)){
+  let first=left.findIndex(x=>x>0),group=[first],remaining=left.reduce((a,b)=>a+b);
+  let depth=Math.min(3,Math.max(1,Math.ceil(remaining/Math.max(1,target-piles.length))));
+  if(depth===1&&remaining>4&&r()<.32)depth=2;
+  while(group.length<depth){
+   let prev=group[group.length-1],choices=left.map((v,j)=>({v,j})).filter(({j,v})=>v>0&&j>prev&&group.every(x=>compatible(x,j))).slice(0,6);
+   if(!choices.length)break;
+   choices.sort((a,b)=>b.v-a.v);
+   group.push(choices[Math.floor(r()*Math.min(3,choices.length))].j);
+  }
+  put(group)
+ }
+ if(n!==s.count||left.some(x=>x))throw Error('basket counts');
+ for(let j of [0,Math.floor(.46*piles.length),piles.length-1])piles[j].stamp=true;
+ s.piles=piles;s.plan=[];s.layout=14;s.pan=.5;
+ let c=JSON.parse(JSON.stringify(s));
+ while(!done(c)){
+  let p=suggest(c)?.p;if(!p||!take(c,p.i)||c.bag.length>=LIMIT)throw Error('stuck '+s.lv);
+  s.plan.push(p.i);
+ }
+ return s
+}
